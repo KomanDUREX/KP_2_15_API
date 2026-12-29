@@ -135,6 +135,17 @@ export async function authRoute(request, db, path) {
   if (path === '/api/auth/login' && method === 'POST') {
     const { email, password } = credentials(await body(request));
 
+    // П'ять спроб протягом 60 секунд для нормалізованого email.
+    const emailKey = hashToken(email);
+    const timestamp = now();
+    const windowStart = timestamp - 60;
+    const attempt = await db.prepare(
+      'INSERT INTO login_attempts(email_key, attempts, window_start) VALUES (?, 1, ?) ' +
+      'ON CONFLICT(email_key) DO UPDATE SET attempts = CASE WHEN window_start <= ? THEN 1 ELSE attempts + 1 END, ' +
+      'window_start = CASE WHEN window_start <= ? THEN excluded.window_start ELSE window_start END ' +
+      'RETURNING attempts'
+    ).bind(emailKey, timestamp, windowStart, windowStart).first();
+    if (attempt.attempts > 5) throw new HttpError(429, 'Too many login attempts. Try again in a minute.');
     const user = await db
       .prepare('SELECT * FROM users WHERE email = ?')
       .bind(email)
@@ -154,6 +165,7 @@ export async function authRoute(request, db, path) {
       throw new HttpError(401, 'Invalid credentials');
     }
 
+    await db.prepare('DELETE FROM login_attempts WHERE email_key = ?').bind(emailKey).run();
     return json(await startSession(db, user));
   }
 
