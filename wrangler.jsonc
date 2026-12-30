@@ -1,7 +1,6 @@
-
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "taskflow-api",
+  "name": "taskflow-novikov-2-15",
   "main": "src/index.js",
   "compatibility_date": "2026-12-10",
   "compatibility_flags": [
@@ -14,8 +13,16 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "taskflow-db",
-      "database_id": "7adf0892-ace4-4a1e-8347-65dbb2190867"
+      "database_name": "taskflow-novikov-2-15",
+      "database_id": "a457e112-ae22-4dc1-95e3-78f9dc6a5e5d"
     }
-  ]
+  ],
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api",
+      "/api/*"
+    ],
+    "directory": "../client/dist"
+  }
 }

@@ -7,7 +7,9 @@
     "dev": "wrangler dev",
     "start": "wrangler dev",
     "test": "vitest",
-    "test:api": "node test/verify-api.mjs"
+    "test:api": "node test/verify-api.mjs",
+    "test:status": "node test/verify-status.mjs",
+    "local": "wrangler dev"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.4.3",

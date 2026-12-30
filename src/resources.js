@@ -134,7 +134,10 @@ export async function resourceRoute(request, db, path, owner) {
       throw new HttpError(404, 'Not found');
     }
 
-    return json(row);
+    const updated = await db.prepare(
+      'SELECT * FROM ' + table + ' WHERE id = ? AND owner_id = ?'
+    ).bind(id, owner).first();
+    return json(updated);
   }
 
   // Видалення власного запису

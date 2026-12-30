@@ -1,15 +1,12 @@
-# TaskFlow API — КП 2.14
-Локальний Worker + D1. Використовує наявну міграцію 0001, 0002_auth і 0003_login_attempts.
+# TaskFlow API — КП 2-15
+Продовження захищеного CRUD КП 2-14. Міграція 0004_status_revision.sql додає status_version та тригер для зміни статусу.
+
+PATCH /api/tasks/:id/status: { "status": "in_progress", "version": 0 }.
+200 — прийнято або вже досягнуто; 409 — інша версія й статус; 404 — запис відсутній або іншого власника; 401 — немає дійсної сесії.
+
 ## Запуск
-```sh
-npm install
-npx wrangler d1 migrations apply DB --local
-npx wrangler dev --port 8787
-```
-Клієнт запускається в окремому терміналі на порту 5173. Vite пересилає /api до локального Worker.
-## Перевірки
-```sh
-npm run test:api
-```
-Під час тесту створюються тестові акаунти з випадковими email у домені example.test. Паролі, токени й хеші не виводяться.
-API повертає лише власні записи. Паролі: scrypt з випадковою сіллю; токени: SHA-256, 8 годин; до 5 спроб входу на нормалізований email за 60 секунд. Не застосовувати віддалені міграції в цій роботі.
+У сусідньому каталозі client: npm ci, npm run build.
+У server: npm ci, npx wrangler d1 migrations apply DB --local, npm run local.
+У другому терміналі: npm run test:status, npm run test:api, npm test -- --run.
+Для релізу: npx wrangler deploy --dry-run; створити власну D1, заповнити binding DB, застосувати remote migrations та виконати npx wrangler deploy.
+Клієнт: https://github.com/KomanDUREX/KP_2_15
